@@ -1,5 +1,14 @@
 # Decision log
 
+## D17 — Confirm aggregate writes and deletion before reporting success / 2026-10-13
+
+- Context: systematic edge-test expansion is explicitly authorized for this owned app; parent handles release. New executable tests reproduced 3 Node boundary failures.
+- Options: trust return without observing effects / ignore absent samples; redesign storage or scientific model; validate the existing boundary and retain original contracts.
+- Decision: E01 durable private completion incorrectly reported summary:true after a silent aggregate write; E02 failed private deletion reported success and erased its summary; E03 failed aggregate deletion reported full success. Readback checks now distinguish these outcomes.
+- Rationale: failure reporting and input rejection must match the actual bounded state. No new schema, retention, achievement rule, backend, physics, stimulus or architecture is introduced.
+- Affected files: dist/src/progress.js; test/edge-20261013.test.js; tools/browser-edge-20261013.mjs; docs/edge-cases-20261013.md; docs/verification.md; .gitignore (local evidence only).
+- Review: [matrix and exact commands](edge-cases-20261013.md). Storage readback is synchronous best effort, not atomic multi-tab isolation. Fixtures and local Chrome are distinguished from device/live evidence. Remote CI/live remain NOT_RUN; parent integrates/releases.
+
 ## D16 — 기록으로 확인하는 비교 과제 / 2026-10-13
 
 - Context: 자동 구현 승인에서 재생·취소·진단 분기와 학습 안내를 검토했습니다. 기존 로직에서 새로 재현한 결함은 없습니다.

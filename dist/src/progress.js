@@ -55,7 +55,7 @@ export function createProgressStore(achievementIds, storage = browserStorage(), 
     const raw = JSON.stringify(value);
     if (raw.length > MAX_BYTES) return false;
     storage.setItem(SUMMARY_KEY, raw);
-    return true;
+    return storage.getItem(SUMMARY_KEY) === raw;
   };
   return {
     list: () => read() || [],
@@ -77,11 +77,14 @@ export function createProgressStore(achievementIds, storage = browserStorage(), 
       try {
         if (!storage) return false;
         storage.removeItem(RECORD_KEY);
+        if (storage.getItem(RECORD_KEY) !== null) return false;
         const value = parseSummary(storage.getItem(SUMMARY_KEY));
         if (!value) return false;
         if (Object.hasOwn(value.apps, "packet-journey")) {
           delete value.apps["packet-journey"];
-          storage.setItem(SUMMARY_KEY, JSON.stringify(value));
+          const raw = JSON.stringify(value);
+          storage.setItem(SUMMARY_KEY, raw);
+          if (storage.getItem(SUMMARY_KEY) !== raw) return false;
         }
         return true;
       } catch { return false; }

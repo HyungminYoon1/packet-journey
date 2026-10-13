@@ -1,5 +1,7 @@
 # 검증 기록
 
+[2026-10-13 systematic edge cases — new executable tests, red/green evidence, browser scope](edge-cases-20261013.md)
+
 ## 2026-10-13 비교 학습 점검 — LOCAL / BROWSER_LOCAL
 
 - Finding/change: 새 로직 결함은 재현되지 않았습니다. 기존 캐시/재시도 진단과 자유 실험을 연결하는 예상→관찰→비교 과제를 추가했습니다. UI 변경 YES. 변경 파일: dist/index.html, docs/decisions.md, 이 문서, tools/browser-audit-20261013.js.
