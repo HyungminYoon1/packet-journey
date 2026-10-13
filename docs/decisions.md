@@ -1,5 +1,15 @@
 # Decision log
 
+## D16 — 기록으로 확인하는 비교 과제 / 2026-10-13
+
+- Context: 자동 구현 승인에서 재생·취소·진단 분기와 학습 안내를 검토했습니다. 기존 로직에서 새로 재현한 결함은 없습니다.
+- Options: 캠페인/정답 변경; 설명만 늘리기; 현재 조작과 관측값을 연결하는 비교 절차.
+- Decision: 캐시 만료 진단 조건 01/02의 만료·본문 변경·304/200을 구분하고, 오프라인에서 DNS/응답 캐시를 비교하며, GET/접수/제때 수신 수와 단일 FIFO 처리 시간을 예상한 뒤 확인하는 과제를 추가합니다. 기존 목표·점수·42개 독립 완료·저장 계약은 유지합니다.
+- Rationale: 재생 배속과 가정 시간을 구분하며 이미 실행 가능한 실패/복구 분기로 개념을 확인할 수 있습니다.
+- Affected: dist/index.html, tools/browser-audit-20261013.js, docs/verification.md.
+- Review: 조건 01의 3×120=360 ms는 이 앱의 FIFO 가정입니다. 실제 서비스의 timeout 권고값으로 쓰지 않습니다. 정적 안내만을 검사하는 새 테스트는 추가하지 않고 기존 진단 도메인 검증과 브라우저 분기를 사용합니다.
+- Provenance: [RFC 9111 §4.2/4.3](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2)의 freshness/validation, [AWS Builders Library](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)의 계층별 재시도 증폭을 2026-10-13 확인했습니다. DNS/오프라인 비교 및 숫자는 model.js/diagnostics.js의 공개된 가정에 한정합니다.
+
 ## D13 — Cache expiry and evaluated retry diagnostics (2026-10-09, LOCAL)
 
 - Context: owner requested concrete cache-expiry and retry-cascade scenarios, executable branch choices and observed cause/result, preserving the old campaign.

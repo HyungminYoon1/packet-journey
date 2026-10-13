@@ -1,5 +1,14 @@
 # 검증 기록
 
+## 2026-10-13 비교 학습 점검 — LOCAL / BROWSER_LOCAL
+
+- Finding/change: 새 로직 결함은 재현되지 않았습니다. 기존 캐시/재시도 진단과 자유 실험을 연결하는 예상→관찰→비교 과제를 추가했습니다. UI 변경 YES. 변경 파일: dist/index.html, docs/decisions.md, 이 문서, tools/browser-audit-20261013.js.
+- Sources: 지정 packet-journey 디렉터리 inventory PARTIAL. architecture.md, README.md, decisions, index.html, app/model/diagnostics, interface.test.js 전문 VERIFIED. 나머지 기존 모델·저장·테스트·CSS·과거 QA는 관련 부분 선별 및 전체 검사 실행; 전체 파일 리뷰로 표시하지 않습니다. api-spec.md/requirements.md/저장소 AGENTS 없음. 제공된 AGENTS 적용. 부모 경로는 지정 다섯 저장소 inventory 범위만 확인했고 gallery는 열거나 수정하지 않았습니다.
+- Node v22.23.2/npm 11.12.0: `npm test` **53/53 PASS**, `npm run check` PASS. 기존 24 작전/12 진단 조합, 입력·예산·저장·재생 검증 유지. 복사 문구만 검사하는 테스트는 추가하지 않았습니다.
+- Browser: isolated headless Chromium, muted audio, main-owned loopback `http://127.0.0.1:52047/packet-journey/`. `browser-audit-20261013.js` **28 assertions PASS** (27 flow checks + loopback guard): cache-expiry 조건 01의 HTTP304/v1/독립 완료1, 조건02의 HTTP200/v2, stale reuse 거절 및 오답 완료 제외, retry-cascade 실제27→3 작업, offline 캐시 none/dns 실패와 http 표시, 모드 전환 타이머 취소. 이 별도 QA context의 완료만 앱 버튼으로 초기화해 재검사했으며 사용자 browser state는 사용하지 않았습니다. pageerror 0. 1440×1000, 390×844, 320×844 문서 가로 넘침 없음.
+- Screenshots: 부모 `output/qa-20261013/packet-journey/{desktop,mobile-390,mobile-320}.png`. 상태: 조건01 캐시 진단 완료100 PT/HTTP304/v1, 비교 안내 펼침. selectors: #operation-picker, #variant, #diagnostic-summary, #controlled-comparison, #saved-progress.
+- Limitations: Chromium 선택 흐름/뷰포트 검증이며 물리 터치·스크린리더·Firefox/WebKit·실제 네트워크 진단/WebMCP 지원 런타임은 NOT_RUN. provenance는 D16의 RFC9111/AWS와 기존 pure model. REMOTE_CI/LIVE/갤러리 통합은 메인 담당; 커밋·푸시·배포 없음.
+
 ## 2026-10-09 캐시 만료·재시도 연쇄·기기 완료 — LOCAL
 
 - 작업 범위: packet-journey만 수정. 초기 git status는 clean. 다른 에이전트 생성, 커밋, 푸시, 배포, 계정 접근, 프로비저닝, 갤러리/형제 저장소 수정 없음.
