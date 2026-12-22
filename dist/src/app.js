@@ -3,6 +3,32 @@ import { missions, assessAction, operations, createOperation, operationView,
   takeDecision, useOperationHint } from "./missions.js";
 import { diagnostics } from "./diagnostics.js";
 import { createProgressStore } from "./progress.js";
+
+function confirmRemoval(message, remove) {
+  if (!window.HTMLDialogElement?.prototype.showModal) {
+    if (window.confirm(message)) remove();
+    return;
+  }
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby", "removal-question");
+  const question = document.createElement("p");
+  question.id = "removal-question";
+  question.textContent = message;
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = "취소";
+  cancel.autofocus = true;
+  cancel.onclick = () => dialog.close();
+  const accept = document.createElement("button");
+  accept.type = "button";
+  accept.textContent = "전체 삭제";
+  accept.onclick = () => { dialog.close(); remove(); };
+  dialog.append(question, cancel, accept);
+  document.body.append(dialog);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  dialog.showModal();
+}
+
 const $ = (id) => document.getElementById(id),
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const assumed = (text) => text.replace(/\bms\b(?!\s*\(가정\))/g, "ms (가정)");
@@ -51,6 +77,7 @@ const achievementIds = [
 const progressStore = createProgressStore(achievementIds);
 let storageMessage = "";
 function renderProgress() {
+  $("clear-progress").disabled = !progressStore.list().length;
   $("saved-progress").textContent = `독립 완료 ${progressStore.list().length} / ${achievementIds.length}`;
   $("storage-status").textContent = storageMessage;
 }
@@ -575,8 +602,16 @@ function finishResolution() {
 }
 $("play").addEventListener("click", play);
 $("clear-progress").addEventListener("click", () => {
-  storageMessage = progressStore.clear() ? "기기 완료 기록을 지웠습니다." : "기록 삭제를 완료하지 못했습니다.";
-  renderProgress();
+  const snapshot = progressStore.list();
+  confirmRemoval(`독립 완료 기록 ${snapshot.length}개를 모두 지울까요?`, () => {
+    if (JSON.stringify(progressStore.list()) !== JSON.stringify(snapshot)) {
+      storageMessage = "기록이 바뀌어 삭제를 취소했습니다.";
+      renderProgress();
+      return;
+    }
+    storageMessage = progressStore.clear() ? "기기 완료 기록을 지웠습니다." : "기록 삭제를 완료하지 못했습니다.";
+    renderProgress();
+  });
 });
 $("step").addEventListener("click", () => {
   stop();

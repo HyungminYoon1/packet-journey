@@ -2,7 +2,7 @@ async (page) => {
   const checks=[],errors=[],assert=(ok,label)=>{if(!ok)throw new Error(label);checks.push(label);},output="../output/qa-20261013/packet-journey";
   page.on("pageerror",e=>errors.push(e.message));await page.setViewportSize({width:1440,height:1000});
   assert(new URL(page.url()).hostname==="127.0.0.1","Use an isolated loopback QA context");
-  await page.locator("#clear-progress").click();
+  if (await page.locator("#clear-progress").isEnabled()) { await page.locator("#clear-progress").click(); await page.locator("dialog[open] button").last().click(); }
   const choose=async label=>{
     await page.locator("#operation-choices button").filter({has:page.getByText(label,{exact:true})}).click();
     // Advance the visible trace without modifying modeled elapsed time.

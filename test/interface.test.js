@@ -64,7 +64,7 @@ function mount(storage = (() => {
   vm.runInNewContext(source, {
     createJourney, concepts, missions, assessAction, operations, createOperation, operationView, takeDecision, useOperationHint,
     diagnostics, createProgressStore: (ids) => createProgressStore(ids, storage),
-    document, window: { addEventListener() {} }, matchMedia: () => ({ matches: false }), AbortController,
+    document, window: { confirm: () => true, addEventListener() {} }, matchMedia: () => ({ matches: false }), AbortController,
     setTimeout(callback) { callbacks.set(++timerId, callback); return timerId; }, clearTimeout(id) { callbacks.delete(id); },
   });
   const drain = () => {
