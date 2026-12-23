@@ -2,7 +2,7 @@ import { createJourney, concepts } from "./model.js";
 import { missions, assessAction, operations, createOperation, operationView,
   takeDecision, useOperationHint } from "./missions.js";
 import { diagnostics } from "./diagnostics.js";
-import { createProgressStore } from "./progress.js";
+import { RECORD_KEY, createProgressStore } from "./progress.js";
 
 function confirmRemoval(message, remove) {
   if (!window.HTMLDialogElement?.prototype.showModal) {
@@ -76,6 +76,17 @@ const achievementIds = [
 ];
 const progressStore = createProgressStore(achievementIds);
 let storageMessage = "";
+function refreshProgress() {
+  const count = progressStore.list().length;
+  if ($("saved-progress").textContent === `독립 완료 ${count} / ${achievementIds.length}`) return;
+  storageMessage = "";
+  renderProgress();
+}
+window.addEventListener("storage", event => {
+  if (event.key === RECORD_KEY || event.key === null) refreshProgress();
+});
+window.addEventListener("focus", refreshProgress);
+window.addEventListener("pageshow", refreshProgress);
 function renderProgress() {
   $("clear-progress").disabled = !progressStore.list().length;
   $("saved-progress").textContent = `독립 완료 ${progressStore.list().length} / ${achievementIds.length}`;
