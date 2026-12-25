@@ -629,12 +629,12 @@ $("step").addEventListener("click", () => {
   advance();
 });
 $("restart").addEventListener("click", reset);
-$("mission-mode").addEventListener("click", () => openCase(caseIndex));
+$("mission-mode").addEventListener("click", () => { if (mode !== "mission") openCase(caseIndex); });
 $("case-picker").addEventListener("change", () =>
   openCase(Number($("case-picker").value)),
 );
-$("free-mode").addEventListener("click", showFree);
-$("operation-mode").addEventListener("click", openOperation);
+$("free-mode").addEventListener("click", () => { if (mode !== "free") showFree(); });
+$("operation-mode").addEventListener("click", () => { if (mode !== "operation") openOperation(); });
 $("retry-operation").addEventListener("click", openOperation);
 for (const id of ["operation-picker", "variant", "difficulty"]) $(id).addEventListener("change", openOperation);
 $("operation-speed").addEventListener("change", schedule);
