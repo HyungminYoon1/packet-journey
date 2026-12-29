@@ -2,6 +2,19 @@
 import assert from "node:assert/strict";
 
 export const checks = {
+  async J06(page) {
+    await page.click("#mission-mode");
+    await page.click("#step");
+    await page.click("#step");
+    await page.click("#hint");
+    await page.click("#case-list .case-button.selected");
+    assert.equal(await page.innerText("#step-count"), "02 / 02");
+    assert.equal(await page.innerText("#case-points"), "80 PT");
+    assert.ok(await page.isVisible("#hint-text"));
+    await page.locator("#case-list .case-button").nth(1).click();
+    assert.equal(await page.innerText("#case-points"), "100 PT");
+    assert.ok(await page.isHidden("#hint-text"));
+  },
   async H07(page) {
     await page.click("#mission-mode");
     await page.click("#step");

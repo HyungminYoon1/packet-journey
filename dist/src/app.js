@@ -144,7 +144,9 @@ function renderRail() {
       mark.className = "case-mark";
       mark.textContent = scores.has(mission.id) ? "✓" : "";
       button.append(number, text, mark);
-      button.addEventListener("click", () => openCase(i));
+      button.addEventListener("click", () => {
+        if (mode !== "mission" || i !== caseIndex) openCase(i);
+      });
       return button;
     }),
   );
