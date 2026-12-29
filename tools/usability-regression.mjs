@@ -2,6 +2,24 @@
 import assert from "node:assert/strict";
 
 export const checks = {
+  async R06(page) {
+    const read = () => page.evaluate(() =>
+      ["operation-budget","case-points","operation-hint","operation-hint-text",
+       "operation-timeline","elapsed","step-count","trace-count"].map(id => document.getElementById(id).innerText));
+    await page.click("#operation-hint");
+    await page.locator("#operation-choices button").first().click();
+    await page.waitForFunction(() => document.querySelector("#operation-budget").textContent.includes("조치 1 /"));
+    const before = await read();
+    for (const mode of ["free","mission"]) {
+      await page.click("#" + mode + "-mode");
+      await page.click("#operation-mode");
+      assert.deepEqual(await read(), before);
+      assert.equal(await page.isDisabled("#operation-hint"),true);
+    }
+    await page.selectOption("#variant",{index:1});
+    assert.match(await page.innerText("#operation-budget"),/조치 0 \//);
+    assert.equal(await page.isEnabled("#operation-hint"),true);
+  },
   async K09(page) {
     await page.click("#mission-mode");
     await page.click("#step");

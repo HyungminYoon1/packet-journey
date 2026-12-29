@@ -351,8 +351,9 @@ function play() {
   updateButtons();
   schedule();
 }
-let pausedCase = null;
+let pausedCase = null, pausedOperationPosition = -1;
 function setMode(next) {
+  if (mode === "operation" && next !== mode) pausedOperationPosition = position;
   if (mode === "mission" && next !== mode && journey) {
     pausedCase = {position, currentConfig, resolving, solved, wrong, hinted, evidenceReady,
       points: $("case-points").textContent, instruction: $("action-instruction").textContent};
@@ -403,8 +404,13 @@ function operationKey() { return `${operation.id}:${operation.variant}:${operati
 function openOperation() {
   stop();
   operation = createOperation($("operation-picker").value, Number($("variant").value), $("difficulty").value === "hard");
-  setMode("operation"); operationAwarded = false;
-  operationHintText = ""; resolving = false; solved = false;
+  operationAwarded = false;
+  operationHintText = "";
+  showOperation();
+}
+function showOperation() {
+  setMode("operation");
+  resolving = false; solved = false;
   const { definition } = operationView(operation);
   $("case-number").textContent = `OPERATION ${String(operation.variant + 1).padStart(2, "0")}`;
   $("case-category").textContent = `${operation.diagnostic ? "네트워크 진단" : "연결 작전"} · ${operation.hard ? "하드" : "일반"}`;
@@ -661,7 +667,15 @@ $("case-picker").addEventListener("change", () =>
   openCase(Number($("case-picker").value)),
 );
 $("free-mode").addEventListener("click", () => { if (mode !== "free") showFree(); });
-$("operation-mode").addEventListener("click", () => { if (mode !== "operation") openOperation(); });
+$("operation-mode").addEventListener("click", () => {
+  if (mode === "operation") return;
+  // Completed operations reopen as a fresh attempt with the best score intact.
+  if (operationAwarded) { openOperation(); return; }
+  stop();
+  showOperation();
+  // Rebuild only the visible trace. Keep decisions and hint use.
+  for (let i = 0; i <= pausedOperationPosition; i++) advance();
+});
 $("retry-operation").addEventListener("click", openOperation);
 for (const id of ["operation-picker", "variant", "difficulty"]) $(id).addEventListener("change", openOperation);
 $("operation-speed").addEventListener("change", schedule);
