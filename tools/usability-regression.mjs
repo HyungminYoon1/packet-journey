@@ -2,6 +2,24 @@
 import assert from "node:assert/strict";
 
 export const checks = {
+  async K09(page) {
+    await page.click("#mission-mode");
+    await page.click("#step");
+    await page.click("#step");
+    await page.click("#hint");
+    const read = () => page.locator("#step-count,#case-points,#hint-text,#trace,#action-instruction").allTextContents();
+    const previous = await read();
+    await page.click("#free-mode");
+    await page.click("#step");
+    await page.click("#mission-mode");
+    assert.deepEqual(await read(),previous);
+    assert.ok(await page.isVisible("#hint-text"));
+    assert.ok(await page.isDisabled("#hint"));
+    assert.ok(await page.locator(".action-option").first().isEnabled());
+    await page.click("#free-mode");
+    await page.click("#mission-mode");
+    assert.equal(await page.innerText("#case-points"),"80 PT");
+  },
   async J06(page) {
     await page.click("#mission-mode");
     await page.click("#step");

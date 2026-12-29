@@ -351,7 +351,12 @@ function play() {
   updateButtons();
   schedule();
 }
+let pausedCase = null;
 function setMode(next) {
+  if (mode === "mission" && next !== mode && journey) {
+    pausedCase = {position, currentConfig, resolving, solved, wrong, hinted, evidenceReady,
+      points: $("case-points").textContent, instruction: $("action-instruction").textContent};
+  }
   mode = next;
   $("stage-description").hidden = false;
   $("operation-mode").classList.toggle("selected", mode === "operation");
@@ -488,6 +493,29 @@ function renderOperation() {
   }));
   updateButtons();
 }
+function caseHeading(index, mission) {
+  $("case-number").textContent = `CASE ${String(index + 1).padStart(2, "0")}`;
+  $("case-category").textContent = mission.category;
+  $("case-title").textContent = mission.title;
+  $("case-brief").textContent = assumed(mission.brief);
+  $("case-objective").textContent = mission.objective;
+}
+function returnToCase() {
+  if (mode === "mission") return;
+  if (!pausedCase) { openCase(caseIndex); return; }
+  stop();
+  const saved = pausedCase;
+  pausedCase = null;
+  setMode("mission");
+  caseHeading(caseIndex, missions[caseIndex]);
+  ({currentConfig, resolving, solved, wrong, hinted, evidenceReady} = saved);
+  $("case-points").textContent = saved.points;
+  renderRail();
+  // Rebuild the shared trace without replaying user decisions or awarding points.
+  reset();
+  for (let i = 0; i <= saved.position; i++) advance();
+  $("action-instruction").textContent = saved.instruction;
+}
 function openCase(index) {
   if (!Number.isInteger(index) || index < 0 || index >= missions.length)
     throw new TypeError("Invalid case");
@@ -501,11 +529,8 @@ function openCase(index) {
   solved = false;
   wrong = 0;
   hinted = false;
-  $("case-number").textContent = `CASE ${String(index + 1).padStart(2, "0")}`;
-  $("case-category").textContent = mission.category;
-  $("case-title").textContent = mission.title;
-  $("case-brief").textContent = assumed(mission.brief);
-  $("case-objective").textContent = mission.objective;
+  pausedCase = null;
+  caseHeading(index, mission);
   $("case-points").textContent = "100 PT";
   $("hint-text").hidden = true;
   $("resolution").hidden = true;
@@ -631,7 +656,7 @@ $("step").addEventListener("click", () => {
   advance();
 });
 $("restart").addEventListener("click", reset);
-$("mission-mode").addEventListener("click", () => { if (mode !== "mission") openCase(caseIndex); });
+$("mission-mode").addEventListener("click", returnToCase);
 $("case-picker").addEventListener("change", () =>
   openCase(Number($("case-picker").value)),
 );
