@@ -2,6 +2,32 @@
 import assert from "node:assert/strict";
 
 export const checks = {
+  async U08(page) {
+    await page.click("#operation-hint");
+    await page.locator("#operation-choices button").first().click();
+    await page.waitForFunction(() => document.querySelector("#operation-budget").innerText.includes("조치 1 /"));
+    const before = await page.innerText("#operation-budget");
+    for (const id of ["variant","difficulty","operation-picker"]) {
+      const field = page.locator("#"+id);
+      const value = await field.inputValue();
+      page.once("dialog", d=>d.dismiss());
+      await field.selectOption({index:1});
+      assert.equal(await field.inputValue(), value);
+      assert.equal(await page.innerText("#operation-budget"), before);
+      assert.equal(await page.innerText("#operation-hint"),"힌트 사용됨");
+    }
+    page.once("dialog", d=>d.accept());
+    await page.selectOption("#variant","1");
+    assert.match(await page.innerText("#operation-budget"), /조치 0 \//);
+  },
+  async U11(page) {
+    await page.locator("#operation-hint").press("Enter");
+    const focused = () => page.evaluate(() => document.activeElement.id);
+    assert.equal(await focused(), "operation-hint-text");
+    assert((await page.innerText("#operation-hint-text")).trim());
+    await page.keyboard.press("Tab");
+    assert(await page.locator("#operation-choices button").first().evaluate(el=>document.activeElement===el));
+  },
   async S02(page) {
     await page.evaluate(()=>localStorage.setItem("packet-journey-achievements-v1",JSON.stringify({version:1,achievements:["case:dns"]})));
     await page.reload();
@@ -36,6 +62,7 @@ export const checks = {
       assert.deepEqual(await read(), before);
       assert.equal(await page.isDisabled("#operation-hint"),true);
     }
+    page.once("dialog", d => d.accept());
     await page.selectOption("#variant",{index:1});
     assert.match(await page.innerText("#operation-budget"),/조치 0 \//);
     assert.equal(await page.isEnabled("#operation-hint"),true);
@@ -88,6 +115,10 @@ export const checks = {
     const history = await log();
     await page.click("#operation-mode");
     assert.deepEqual(await log(), history);
+    page.once("dialog", d => d.dismiss());
+    await page.click("#new-operation");
+    assert.deepEqual(await log(), history);
+    page.once("dialog", d => d.accept());
     await page.click("#new-operation");
     assert.notDeepEqual(await log(), history);
   },

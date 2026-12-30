@@ -2,7 +2,7 @@ import { createJourney, concepts } from "./model.js";
 import { missions, assessAction, operations, createOperation, operationView,
   takeDecision, useOperationHint } from "./missions.js";
 import { diagnostics } from "./diagnostics.js";
-import { RECORD_KEY, createProgressStore } from "./progress.js";
+import {withProgressLock, RECORD_KEY, createProgressStore } from "./progress.js";
 
 function confirmRemoval(message, remove) {
   if (!window.HTMLDialogElement?.prototype.showModal) {
@@ -92,11 +92,19 @@ function renderProgress() {
   $("saved-progress").textContent = `독립 완료 ${progressStore.list().length} / ${achievementIds.length}`;
   $("storage-status").textContent = storageMessage;
 }
+function updateProgress(action) {
+  return withProgressLock(action, () => {
+    storageMessage = "완료 기록을 갱신하지 못했습니다. 다시 시도하세요.";
+    renderProgress();
+  });
+}
 function recordCompletion(id) {
-  const result = progressStore.complete(id);
-  storageMessage = !result.saved ? "기기에 저장하지 못했습니다."
-    : !result.summary ? "완료 기록 저장됨 · 갤러리 요약 갱신 실패" : "";
-  renderProgress();
+  updateProgress(() => {
+    const result = progressStore.complete(id);
+    storageMessage = !result.saved ? "기기에 저장하지 못했습니다."
+      : !result.summary ? "완료 기록 저장됨 · 갤러리 요약 갱신 실패" : "";
+    renderProgress();
+  });
 }
 function configuration() {
   return mode === "mission"
@@ -648,7 +656,7 @@ $("play").addEventListener("click", play);
 $("clear-progress").addEventListener("click", () => {
   $("clear-progress").focus({preventScroll:true});
   const snapshot = progressStore.list();
-  confirmRemoval(`독립 완료 기록 ${snapshot.length}개를 모두 지울까요?`, () => {
+  confirmRemoval(`독립 완료 기록 ${snapshot.length}개를 모두 지울까요?`, () => updateProgress(() => {
     if (JSON.stringify(progressStore.list()) !== JSON.stringify(snapshot)) {
       storageMessage = "기록이 바뀌어 삭제를 취소했습니다.";
       renderProgress();
@@ -656,7 +664,7 @@ $("clear-progress").addEventListener("click", () => {
     }
     storageMessage = progressStore.clear() ? "기기 완료 기록을 지웠습니다." : "기록 삭제를 완료하지 못했습니다.";
     renderProgress();
-  });
+  }));
 });
 $("step").addEventListener("click", () => {
   stop();
@@ -678,16 +686,27 @@ $("operation-mode").addEventListener("click", () => {
   for (let i = 0; i <= pausedOperationPosition; i++) advance();
 });
 $("retry-operation").addEventListener("click", openOperation);
-for (const id of ["operation-picker", "variant", "difficulty"]) $(id).addEventListener("change", openOperation);
+function changeOperation() {
+  const settings = {"operation-picker":operation.id, variant:String(operation.variant), difficulty:operation.hard ? "hard" : "normal"};
+  if (Object.entries(settings).every(([id,value]) => $(id).value === value)) return;
+  if ((operation.hinted || operation.attempts) && !["complete","failed"].includes(operation.phase) &&
+      !window.confirm("설정을 바꾸면 지금까지의 조치와 힌트 사용 내역이 초기화됩니다. 새 작전을 시작할까요?")) {
+    for (const [id,value] of Object.entries(settings)) $(id).value = value;
+    return;
+  }
+  openOperation();
+}
+for (const id of ["operation-picker", "variant", "difficulty"]) $(id).addEventListener("change", changeOperation);
 $("operation-speed").addEventListener("change", schedule);
 $("new-operation").addEventListener("click", () => {
   $("variant").value = String((Number($("variant").value) + 1) % 3);
-  openOperation();
+  changeOperation();
 });
 $("operation-hint").addEventListener("click", () => {
   if (!evidenceReady || operation.hard || operation.hinted) return;
   operationHintText = operationView(operation).hint;
   operation = useOperationHint(operation); renderOperation();
+  $("operation-hint-text").focus();
 });
 $("hint").addEventListener("click", () => {
   if (hinted || solved || resolving) return;

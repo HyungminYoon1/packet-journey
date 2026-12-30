@@ -157,3 +157,11 @@
 - Rationale: no hidden network or persistence capability; ordinary browsers work without WebMCP.
 - Affected: src/app.js.
 - Review: distinguish runtime validation in a supported context from unsupported/unverified states.
+
+## 2026-12-31 · 여러 탭에서 갤러리 완료 기록 보존
+
+조건별 전체 이력 저장은 보관 범위를 늘린다. `dist/src/app.js`에서 힌트 또는 조치가 있는 진행 중 작전을 바꿀 때만 초기화를 확인한다. 취소 시 기존 조건과 판단을 유지하고, 힌트를 열면 본문을 거쳐 첫 선택지로 이동할 수 있는지 확인한다.
+
+여러 앱이 같은 갤러리 요약을 동시에 고치면 다른 앱의 완료 수가 누락될 수 있다. 앱별 요약 키를 따로 두는 방법은 기존 갤러리와 호환되지 않는다. `dist/src/progress.js`와 `dist/src/app.js`에서 지원 브라우저의 공통 Web Lock으로 요약 갱신 순서를 맞춘다. 잠금 이름은 기존 요약 키 `web-lab-progress-v1`을 사용한다. 추가 데이터나 서버 요청은 없으며, 앱별 원본과 요약의 저장 성공 여부는 구분한다.
+
+잠금을 지원하지 않는 환경에서는 동시 변경이 충돌할 수 있다. 두 앱의 동시 완료와 한 앱의 초기화 뒤 다른 완료 수가 유지되는지 확인한다.

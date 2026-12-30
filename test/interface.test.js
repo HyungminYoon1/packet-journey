@@ -64,7 +64,7 @@ function mount(storage = (() => {
   const source = readFileSync(new URL("../dist/src/app.js", import.meta.url), "utf8").replace(/^import[\s\S]*?;/gm, "");
   vm.runInNewContext(source, {
     createJourney, concepts, missions, assessAction, operations, createOperation, operationView, takeDecision, useOperationHint,
-    diagnostics, createProgressStore: (ids) => createProgressStore(ids, storage),
+    diagnostics, withProgressLock: action => action(), createProgressStore: (ids) => createProgressStore(ids, storage),
     document, window: { confirm: () => true, addEventListener() {} }, matchMedia: () => ({ matches: false }), AbortController,
     setTimeout(callback) { callbacks.set(++timerId, callback); return timerId; }, clearTimeout(id) { callbacks.delete(id); },
   });

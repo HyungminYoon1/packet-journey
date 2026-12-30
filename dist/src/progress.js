@@ -1,4 +1,18 @@
 export const SUMMARY_KEY = "web-lab-progress-v1";
+
+// Independent Pages apps share this lock only for writes that may affect the gallery.
+export function withProgressLock(action, onError) {
+  const locks = globalThis.navigator?.locks;
+  if (!locks) return action();
+  const pending = locks.request(SUMMARY_KEY, async () => {
+    const result = await action();
+    // Publish this task's storage writes before handing off to the next tab.
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return result;
+  });
+  return onError ? pending.catch(onError) : pending;
+}
+
 export const RECORD_KEY = "packet-journey-achievements-v1";
 export const APP_IDS = Object.freeze([
   "data-mirage", "echo-vault", "light-route", "logic-foundry", "neon-tactics",
