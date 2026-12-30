@@ -646,6 +646,7 @@ function finishResolution() {
 }
 $("play").addEventListener("click", play);
 $("clear-progress").addEventListener("click", () => {
+  $("clear-progress").focus({preventScroll:true});
   const snapshot = progressStore.list();
   confirmRemoval(`독립 완료 기록 ${snapshot.length}개를 모두 지울까요?`, () => {
     if (JSON.stringify(progressStore.list()) !== JSON.stringify(snapshot)) {

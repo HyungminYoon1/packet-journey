@@ -34,6 +34,7 @@ function mount(storage = (() => {
     addEventListener(name, callback) { this.listeners.set(name, callback); }
     click() { if (!this.disabled) this.listeners.get("click")?.(); }
     querySelector(selector) { return all(this.children).find((element) => matches(element, selector)); }
+    focus() { this.focused = true; }
     scrollIntoView() {}
   }
   const all = (roots) => [...new Set(roots.flatMap((root) => [root, ...all(root.children)]))];
@@ -151,6 +152,7 @@ test("diagnostic walkthroughs persist only independent final completion (Node te
   ui.select("operation-picker", "cache-expiry");
   assert.equal(ui.storage.getItem(SUMMARY_KEY), raw, "reload is read-only");
   get("clear-progress").click();
+  assert.equal(get("clear-progress").focused, true, "the reset control takes focus before confirmation");
   assert.equal(ui.storage.getItem(RECORD_KEY), null);
   assert.equal(JSON.parse(ui.storage.getItem(SUMMARY_KEY)).apps["packet-journey"], undefined);
   get("play").click(); ui.drain();
